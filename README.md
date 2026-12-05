@@ -156,7 +156,9 @@ Invite an external user as a B2B guest and confirm they receive no privileged ac
 | External collaboration settings unchanged | `<pass/fail>` |
 
 ### Evidence
-![Guest user overview](screenshots/lab-03/01-guest-accepted.png)
+<img width="732" height="461" alt="image" src="https://github.com/user-attachments/assets/75cb1b4c-4533-46ae-9a15-a0b9339bbcd1" />
+
+*Figure 9: SC300-Lab-Guest01 accepted the B2B invitation. It's a Guest with no groups, apps, roles, or licenses, so it has no access to anything until it's explicitly granted.*
 
 ### In production I would
 - Restrict who can invite guests and **limit allowed domains**.
