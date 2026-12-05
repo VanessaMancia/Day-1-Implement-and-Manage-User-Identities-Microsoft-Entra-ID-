@@ -111,7 +111,10 @@ Manage the lifecycle of an ordinary user and practice group membership vs. owner
 | `SC300-Lab-Users`: exactly one direct member | `<pass/fail>` |
 
 ### Evidence
-![Group membership](screenshots/lab-02/01-group-members.png)
+<img width="701" height="208" alt="image" src="https://github.com/user-attachments/assets/2e81eeee-08f3-4084-a4c1-8de61bbe2eca" />
+
+*Figure 5: SC300-Lab-Access is a cloud security group with assigned membership. SC300-Lab-Helpdesk is its only direct member, which grants access through the group but not the right to manage it.*
+
 ![Group owner](screenshots/lab-02/02-group-owner.png)
 ![Account disabled](screenshots/lab-02/03-account-disabled.png)
 
