@@ -130,7 +130,7 @@ Manage the lifecycle of an ordinary user and practice group membership vs. owner
 - On termination: disable sign-in, **revoke sessions**, remove licenses and access, then delete after a retention period.
 
 ### Key takeaway
-`<membership vs. ownership; disabling vs. deleting>`
+`<Being a **member** of a group gives you its access; being an **owner** lets you manage who's in it. Those are two different things. When someone leaves, **disabling** their account blocks sign-in right away but keeps the account so it can be restored. **Deleting** is a later step. I also gave my admin account extra rights only for the time I needed them, then removed them.>`
 
 **Control mapping:** NIST 800-53 AC-2 (Account Management), PS-4 (Personnel Termination), PS-5 (Personnel Transfer)
 
