@@ -67,9 +67,14 @@ Tenant-wide helpdesk rights let a support account reset passwords for almost any
 
 *Figure 2: Created the SC300-Lab-IT administrative unit with ordinary (non-restricted) management and assigned membership. It defines the scope for delegated helpdesk rights.*
 
+<img width="795" height="173" alt="image" src="https://github.com/user-attachments/assets/cf030a6e-5937-4b07-8295-64d8b57c9a90" />
 
-![AU-scoped role assignment](screenshots/lab-01/03-au-scoped-assignment.png)
-![User assigned roles showing AU scope](screenshots/lab-01/04-user-assigned-roles.png)
+*Figure 3: Assigned Helpdesk Administrator from inside SC300-Lab-IT. Scope "This resource" confirms the role applies only to the administrative unit, not the whole tenant.*
+
+<img width="801" height="205" alt="image" src="https://github.com/user-attachments/assets/2b289275-da1d-4cf6-aa01-283c9e1e05ca" />
+
+
+*Figure 4: From the user's side, SC300-Lab-Helpdesk holds Helpdesk Administrator with Resource name SC300-Lab-IT (Direct, Built-in), which confirms the AU-scoped assignment independently.*
 
 ### In production I would
 - Assign scoped admin roles through **PIM as eligible**, with approval and time limits, rather than permanent direct assignments.
