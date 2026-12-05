@@ -115,7 +115,10 @@ Manage the lifecycle of an ordinary user and practice group membership vs. owner
 
 *Figure 5: SC300-Lab-Access is a cloud security group with assigned membership. SC300-Lab-Helpdesk is its only direct member, which grants access through the group but not the right to manage it.*
 
-![Group owner](screenshots/lab-02/02-group-owner.png)
+<img width="805" height="178" alt="image" src="https://github.com/user-attachments/assets/0dda7997-01ec-4a4c-87e2-3d81ef7b1abe" />
+
+*Figure 6: SC300-Lab-Helpdesk was added as the group's owner. That lets it manage this one group's membership without any tenant-wide admin role.*
+
 ![Account disabled](screenshots/lab-02/03-account-disabled.png)
 
 ### In production I would
