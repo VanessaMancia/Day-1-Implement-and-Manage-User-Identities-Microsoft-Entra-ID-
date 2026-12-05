@@ -119,7 +119,10 @@ Manage the lifecycle of an ordinary user and practice group membership vs. owner
 
 *Figure 6: SC300-Lab-Helpdesk was added as the group's owner. That lets it manage this one group's membership without any tenant-wide admin role.*
 
-![Account disabled](screenshots/lab-02/03-account-disabled.png)
+<img width="698" height="389" alt="image" src="https://github.com/user-attachments/assets/fcaddea3-4bda-430c-8d5c-b13aaa321430" />
+
+*Figure 7: Disabled SC300-Lab-User01 to simulate an employee leaving. The account is blocked from signing in but not deleted, so it can be restored if needed. I then re-enabled it.*
+
 
 ### In production I would
 - Drive joiner/mover/leaver through **HR-driven provisioning** and lifecycle workflows instead of manual creation.
