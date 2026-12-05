@@ -78,7 +78,7 @@ Tenant-wide helpdesk rights let a support account reset passwords for almost any
 - Review AU-scoped assignments on a regular **access review** schedule.
 
 ### Key takeaway
-`<In my own words: the difference between tenant-wide and AU-scoped authority, and why an empty AU proves the configuration but not an actual reset.>`
+`<The same admin role can be safe or risky depending on **who it applies to**. Instead of letting the helpdesk account reset passwords for everyone in the company, I limited it to a small group (the SC300-Lab-IT administrative unit). I confirmed this by checking the role's "Resource name": it showed **SC300-Lab-IT** instead of **Directory** (the whole tenant). The group is empty for now, so this lab proves the limit is set up correctly, not that a password reset works.>`
 
 **Control mapping:** NIST 800-53 AC-2 (Account Management), AC-5 (Separation of Duties), AC-6 (Least Privilege)
 
