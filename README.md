@@ -60,7 +60,8 @@ Tenant-wide helpdesk rights let a support account reset passwords for almost any
 | No unrelated users or roles changed | Pass | `<pass/fail>` |
 
 ### Evidence
-![Helpdesk Administrator role permissions](screenshots/lab-01/01-helpdesk-role-permissions.png)
+![Helpdesk Administrator role permissions](https://github.com/user-attachments/assets/54992e47-2371-4b60-867c-6fa1355e9d19)
+*Figure 1: Helpdesk Administrator is a privileged role that can reset passwords and invalidate refresh tokens for non-admin users only.*
 ![SC300-Lab-IT administrative unit](screenshots/lab-01/02-admin-unit-created.png)
 ![AU-scoped role assignment](screenshots/lab-01/03-au-scoped-assignment.png)
 ![User assigned roles showing AU scope](screenshots/lab-01/04-user-assigned-roles.png)
