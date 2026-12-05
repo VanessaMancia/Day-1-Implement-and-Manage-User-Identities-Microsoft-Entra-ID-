@@ -1,1 +1,218 @@
-# Day-1-Implement-and-Manage-User-Identities-Microsoft-Entra-ID-
+# Day 1 — Implement and Manage User Identities (Microsoft Entra ID)
+
+Hands-on identity and access management labs in my own Microsoft Entra ID test tenant, built while preparing for the **Microsoft SC-300: Identity and Access Administrator** exam.
+
+> **Lab environment:** personal, non-production Entra ID tenant used only for training.
+> No work, client, or production systems were involved. Tenant IDs, object IDs, and full usernames are redacted in all screenshots.
+
+---
+
+## Skills demonstrated
+
+| Area | What I did |
+|---|---|
+| Delegated administration | Scoped a built-in admin role to an administrative unit instead of the whole tenant |
+| Least privilege | Separated the configuring admin, the scoped helpdesk admin, and the emergency Global Admin |
+| Identity lifecycle | Created, updated, disabled, and re-enabled a user; managed group membership and ownership |
+| External identities | Invited and verified a B2B guest without granting admin roles |
+| Hybrid identity | Built AD DS on Azure VMs and synchronized scoped identities to Entra ID with Cloud Sync |
+| Verification | Confirmed every change from two independent views (object view and principal view) |
+
+## Environment
+
+| Item | Value |
+|---|---|
+| Tenant | Personal Entra ID test tenant (`<tenant>.onmicrosoft.com`) |
+| Licensing | Microsoft Entra ID P2 (trial), assigned only to the test helpdesk account |
+| Configuring admin | `SC300-Lab-Admin` — Privileged Role Administrator only (no Global Admin) |
+| Test participant | `SC300-Lab-Helpdesk` — Member, P2 licensed, no tenant-wide admin roles |
+| Emergency access | Separate cloud-only Global Administrator with MFA, used only for billing/licensing |
+| Azure | One subscription, resource group `rg-sc300-lab`, monthly budget with 50/80/100% alerts |
+
+**Tenant prep (Day 0):** before the labs I reviewed the existing directory, removed three stale accounts from earlier labs (including an unused break-glass admin with no recoverable credentials), confirmed my own Global Administrator assignment *before* deleting anything, and removed leftover Azure resource groups.
+
+---
+
+## Lab 1 — Tenant configuration and scoped role delegation
+
+### Objective
+Delegate the **Helpdesk Administrator** role to a test admin so it applies **only** to an administrative unit (AU), not the whole tenant.
+
+### Why it matters
+Tenant-wide helpdesk rights let a support account reset passwords for almost anyone. Scoping the role to an AU limits blast radius — a core least-privilege pattern for regional or departmental IT teams.
+
+### What I configured
+1. Signed in as the configuring admin and confirmed the tenant by **Tenant ID** (not just the display name).
+2. Reviewed tenant properties read-only — no changes saved.
+3. Verified the configuring account holds an **active, direct** Privileged Role Administrator assignment.
+4. Reviewed the Helpdesk Administrator role's permissions before delegating it.
+5. Created administrative unit **`SC300-Lab-IT`** (restricted management: No, membership: Assigned).
+6. Opened Helpdesk Administrator **from inside the AU** and assigned it to `SC300-Lab-Helpdesk`.
+
+### Validation
+| Check | Expected | Result |
+|---|---|---|
+| AU exists once, ordinary management, Assigned membership | Pass | `<pass/fail>` |
+| AU view: Helpdesk Administrator → user, Scope = *This resource* | Pass | `<pass/fail>` |
+| User view: Assigned roles = Helpdesk Administrator → **SC300-Lab-IT** → Direct → Built-in | Pass | `<pass/fail>` |
+| Test user has no conflicting tenant-wide admin roles | Pass | `<pass/fail>` |
+| Test user's P2 license active | Pass | `<pass/fail>` |
+| No unrelated users or roles changed | Pass | `<pass/fail>` |
+
+### Evidence
+![Helpdesk Administrator role permissions](screenshots/lab-01/01-helpdesk-role-permissions.png)
+![SC300-Lab-IT administrative unit](screenshots/lab-01/02-admin-unit-created.png)
+![AU-scoped role assignment](screenshots/lab-01/03-au-scoped-assignment.png)
+![User assigned roles showing AU scope](screenshots/lab-01/04-user-assigned-roles.png)
+
+### In production I would
+- Assign scoped admin roles through **PIM as eligible**, with approval and time limits, rather than permanent direct assignments.
+- Use **restricted management AUs** for sensitive accounts (executives, other admins).
+- Populate AUs with **dynamic membership rules** (e.g., by department) instead of manual membership.
+- Review AU-scoped assignments on a regular **access review** schedule.
+
+### Key takeaway
+`<In my own words: the difference between tenant-wide and AU-scoped authority, and why an empty AU proves the configuration but not an actual reset.>`
+
+**Control mapping:** NIST 800-53 AC-2 (Account Management), AC-5 (Separation of Duties), AC-6 (Least Privilege)
+
+---
+
+## Lab 2 — Users and groups lifecycle
+
+### Objective
+Manage the lifecycle of an ordinary user and practice group membership vs. ownership.
+
+### What I configured
+1. Created security group **`SC300-Lab-Access`** (Assigned membership, role-assignable: off) with `SC300-Lab-Helpdesk` as its only member.
+2. Added a group **owner** separately and verified that membership and ownership are different relationships.
+3. Created standard Member user **`SC300-Lab-User01`** with no admin roles.
+4. **Disabled** and then **re-enabled** the account to practice the leaver/return workflow.
+5. Created comparison group **`SC300-Lab-Users`** with `SC300-Lab-User01` as its only member.
+
+### Validation
+| Check | Result |
+|---|---|
+| `SC300-Lab-Access`: Security / Assigned / Cloud, exactly one direct member | `<pass/fail>` |
+| Owner listed separately from members | `<pass/fail>` |
+| `SC300-Lab-User01` created as Member with no admin roles | `<pass/fail>` |
+| Account disabled, sign-in blocked, then re-enabled | `<pass/fail>` |
+| `SC300-Lab-Users`: exactly one direct member | `<pass/fail>` |
+
+### Evidence
+![Group membership](screenshots/lab-02/01-group-members.png)
+![Group owner](screenshots/lab-02/02-group-owner.png)
+![Account disabled](screenshots/lab-02/03-account-disabled.png)
+
+### In production I would
+- Drive joiner/mover/leaver through **HR-driven provisioning** and lifecycle workflows instead of manual creation.
+- Use **dynamic groups** for attribute-based membership and keep role-assignable groups tightly controlled.
+- On termination: disable sign-in, **revoke sessions**, remove licenses and access, then delete after a retention period.
+
+### Key takeaway
+`<membership vs. ownership; disabling vs. deleting>`
+
+**Control mapping:** NIST 800-53 AC-2 (Account Management), PS-4 (Personnel Termination), PS-5 (Personnel Transfer)
+
+---
+
+## Lab 3 — External identities (B2B guest)
+
+### Objective
+Invite an external user as a B2B guest and confirm they receive no privileged access by default.
+
+### What I configured
+1. Invited a separate mailbox I own as guest **`SC300-Lab-Guest01`**.
+2. Redeemed the invitation privately from the external account.
+3. Verified the guest's **User type = Guest**, invitation state = Accepted, and no admin roles.
+4. Reviewed (without changing) the tenant's external collaboration settings.
+
+### Validation
+| Check | Result |
+|---|---|
+| Guest object shows User type Guest | `<pass/fail>` |
+| Invitation state Accepted | `<pass/fail>` |
+| No directory roles or unplanned app access | `<pass/fail>` |
+| External collaboration settings unchanged | `<pass/fail>` |
+
+### Evidence
+![Guest user overview](screenshots/lab-03/01-guest-accepted.png)
+
+### In production I would
+- Restrict who can invite guests and **limit allowed domains**.
+- Require **MFA for guests** through Conditional Access.
+- Run recurring **access reviews** on guest accounts and remove inactive guests.
+
+### Key takeaway
+`<what a guest can and cannot do by default>`
+
+**Control mapping:** NIST 800-53 AC-2 (Account Management), AC-20 (Use of External Systems), IA-8 (Identification and Authentication — Non-Organizational Users)
+
+---
+
+## Lab 4 — Hybrid identity: AD DS on Azure + Entra Cloud Sync
+
+### Objective
+Build a small on-premises-style Active Directory in Azure, sync a **scoped** set of identities to Entra ID, and hybrid-join a Windows 11 client.
+
+### Architecture
+```
+Azure subscription (rg-sc300-lab, East US 2)
+└── SC300-Lab-VNet 10.30.0.0/16
+    └── SC300-Lab-Subnet 10.30.1.0/24
+        ├── sc300-dc01   Windows Server 2022 — AD DS + DNS (SC300.test)
+        └── sc300-win11  Windows 11 client — domain-joined + Entra hybrid-joined
+No public IPs · browser access via Azure Bastion (Developer) · auto-shutdown on both VMs
+                  │
+     Entra Cloud Sync agent (on DC) ──► Microsoft Entra ID tenant
+     scope: SC300-Lab-Sync OU only
+```
+
+### What I configured
+1. Built a private VNet and two VMs with **no public IPs** and nightly **auto-shutdown**.
+2. Promoted the server to a domain controller for a new forest and added my tenant's UPN suffix.
+3. Created a dedicated **sync OU** and a test user and group inside it.
+4. Installed and **verified the signature** of the Entra provisioning agent before running it.
+5. Configured **Cloud Sync scoped to the sync OU only**, so nothing else in AD reaches the cloud.
+6. Domain-joined the client, configured hybrid join, and confirmed device state.
+7. Deallocated both VMs and checked costs.
+
+### Validation
+| Check | Result |
+|---|---|
+| Synced test user appears in Entra with source = Windows Server AD | `<pass/fail>` |
+| Objects outside the sync OU **not** synced | `<pass/fail>` |
+| `dsregcmd /status`: DomainJoined YES, AzureAdJoined YES, AzureAdPrt YES | `<pass/fail>` |
+| Both VMs **Stopped (deallocated)** after the lab | `<pass/fail>` |
+| Spend within monthly budget | `<pass/fail>` |
+
+### Evidence
+![Cloud Sync configuration scoped to OU](screenshots/lab-04/01-cloud-sync-scope.png)
+![Synced user in Entra](screenshots/lab-04/02-synced-user.png)
+![dsregcmd hybrid join status](screenshots/lab-04/03-dsregcmd-status.png)
+![VMs deallocated](screenshots/lab-04/04-vms-deallocated.png)
+
+### In production I would
+- Run **at least two provisioning agents** for high availability.
+- Protect domain controllers as **Tier 0** assets with restricted admin paths.
+- Use **password hash sync** as a resilience fallback and monitor sync health and provisioning logs.
+- Use **filtering by OU or group** so only identities that need cloud access are synchronized.
+
+### Key takeaway
+`<what surprised me, what I'd do differently, cost lessons>`
+
+**Control mapping:** NIST 800-53 AC-2 (Account Management), IA-2 (Identification and Authentication), CM-7 (Least Functionality), SC-7 (Boundary Protection)
+
+---
+
+## Security and privacy notes
+- No passwords, MFA codes, tokens, or recovery codes appear anywhere in this repository.
+- Tenant IDs, object IDs, and full UPNs are redacted in screenshots.
+- Step-by-step instructions came from a paid course and are summarized in my own words, not reproduced.
+
+## References
+- [SC-300 exam study guide](https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-300)
+- [Administrative units in Microsoft Entra ID](https://learn.microsoft.com/entra/identity/role-based-access-control/administrative-units)
+- [Microsoft Entra built-in roles](https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference)
+- [B2B collaboration overview](https://learn.microsoft.com/entra/external-id/what-is-b2b)
+- [Microsoft Entra Cloud Sync](https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/what-is-cloud-sync)
