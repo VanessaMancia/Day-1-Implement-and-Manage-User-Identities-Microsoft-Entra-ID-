@@ -166,7 +166,8 @@ Invite an external user as a B2B guest and confirm they receive no privileged ac
 - Run recurring **access reviews** on guest accounts and remove inactive guests.
 
 ### Key takeaway
-`<what a guest can and cannot do by default>`
+`<### Key takeaway
+A guest is an outside person who signs in with their own email but shows up in my directory. By default the guest got **nothing**: no apps, groups, or roles. Access has to be granted on purpose. My tenant's defaults are wide open (anyone can invite, to any domain), so in a real company I'd limit who can invite guests, restrict which domains they can come from, and review guest accounts regularly.>`
 
 **Control mapping:** NIST 800-53 AC-2 (Account Management), AC-20 (Use of External Systems), IA-8 (Identification and Authentication — Non-Organizational Users)
 
