@@ -175,50 +175,93 @@ Invite an external user as a B2B guest and confirm they receive no privileged ac
 ## Lab 4 — Hybrid identity: AD DS on Azure + Entra Cloud Sync
 
 ### Objective
-Build a small on-premises-style Active Directory in Azure, sync a **scoped** set of identities to Entra ID, and hybrid-join a Windows 11 client.
+Build a small on-premises-style Active Directory in Azure, sync a **scoped** set of identities to Entra ID with Cloud Sync, and hybrid-join a domain member server.
+
+### Why it matters
+Most companies still run on-premises Active Directory alongside the cloud. Hybrid identity lets users keep one identity across both, but syncing everything is risky. Scoping sync to a single OU means only identities that need cloud access ever leave AD.
 
 ### Architecture
 ```
 Azure subscription (rg-sc300-lab, East US 2)
 └── SC300-Lab-VNet 10.30.0.0/16
     └── SC300-Lab-Subnet 10.30.1.0/24
-        ├── sc300-dc01   Windows Server 2022 — AD DS + DNS (SC300.test)
-        └── sc300-win11  Windows 11 client — domain-joined + Entra hybrid-joined
+        ├── sc300-dc01      Windows Server 2022 — AD DS + DNS (SC300.test), static 10.30.1.4
+        └── sc300-member01  Windows Server 2022 — domain member + Entra hybrid-joined
 No public IPs · browser access via Azure Bastion (Developer) · auto-shutdown on both VMs
                   │
      Entra Cloud Sync agent (on DC) ──► Microsoft Entra ID tenant
      scope: SC300-Lab-Sync OU only
 ```
 
+### Licensing decision
+The course uses a Windows 11 client VM. Microsoft requires Windows 11 multitenant hosting rights (for example, Windows Enterprise E3/E5 or Microsoft 365 E3/E5 per user) to run Windows 11 in Azure, and my pay-as-you-go subscription doesn't include them. Instead of ticking the license attestation box, I used **Windows Server 2022 Datacenter (Desktop Experience)** as the member machine. Its license is included in the VM price, and Microsoft supports hybrid join for Windows Server 2016–2022 (but not on a domain controller), so the lab outcome is the same.
+
 ### What I configured
-1. Built a private VNet and two VMs with **no public IPs** and nightly **auto-shutdown**.
-2. Promoted the server to a domain controller for a new forest and added my tenant's UPN suffix.
-3. Created a dedicated **sync OU** and a test user and group inside it.
-4. Installed and **verified the signature** of the Entra provisioning agent before running it.
-5. Configured **Cloud Sync scoped to the sync OU only**, so nothing else in AD reaches the cloud.
-6. Domain-joined the client, configured hybrid join, and confirmed device state.
-7. Deallocated both VMs and checked costs.
+1. Checked regional and VM-family **vCPU quota** before deploying.
+2. Built a private VNet and two VMs with **no public IPs**, Standard SSD disks, and nightly **auto-shutdown**.
+3. Connected through **Azure Bastion (Developer tier)** instead of exposing RDP to the internet.
+4. Reserved the DC's IP as **static** in Azure so DNS for the domain stays stable.
+5. Promoted the server to a domain controller for a new forest and added my tenant's UPN suffix.
+6. Created a dedicated **sync OU** with a test user and group inside it.
+7. Installed the Entra provisioning agent after **verifying its version and Microsoft signature**.
+8. Configured **Cloud Sync scoped to the sync OU only**.
+9. Domain-joined the member server, configured hybrid join, and confirmed device state.
+10. Deallocated both VMs and checked costs.
 
 ### Validation
 | Check | Result |
 |---|---|
+| Both regions/family quotas had ≥ 4 free vCPUs | `<pass/fail>` |
+| No public IPs or public inbound ports on either VM | `<pass/fail>` |
+| Auto-shutdown saved and read back on both VMs | `<pass/fail>` |
 | Synced test user appears in Entra with source = Windows Server AD | `<pass/fail>` |
 | Objects outside the sync OU **not** synced | `<pass/fail>` |
-| `dsregcmd /status`: DomainJoined YES, AzureAdJoined YES, AzureAdPrt YES | `<pass/fail>` |
-| Both VMs **Stopped (deallocated)** after the lab | `<pass/fail>` |
+| `dsregcmd /status` on member server: DomainJoined YES, AzureAdJoined YES, AzureAdPrt YES | `<pass/fail>` |
+| Both VMs **Stopped (deallocated)** after each session | `<pass/fail>` |
 | Spend within monthly budget | `<pass/fail>` |
 
 ### Evidence
-![Cloud Sync configuration scoped to OU](screenshots/lab-04/01-cloud-sync-scope.png)
-![Synced user in Entra](screenshots/lab-04/02-synced-user.png)
-![dsregcmd hybrid join status](screenshots/lab-04/03-dsregcmd-status.png)
-![VMs deallocated](screenshots/lab-04/04-vms-deallocated.png)
+![Quota check](screenshots/day-01/lab-04/01-quota-check.png)
+
+*Figure 1: Confirmed East US 2 had enough free vCPUs in both the regional and DASv4 family quotas before deploying two 2-vCPU VMs.*
+
+![Cloud Sync configuration scoped to OU](screenshots/day-01/lab-04/02-cloud-sync-scope.png)
+
+*Figure 2: Cloud Sync scoped to the SC300-Lab-Sync OU only, so nothing else in Active Directory reaches Entra ID.*
+
+![Synced user in Entra](screenshots/day-01/lab-04/03-synced-user.png)
+
+*Figure 3: The test user created in AD appears in Entra ID with its source shown as Windows Server AD.*
+
+![dsregcmd hybrid join status](screenshots/day-01/lab-04/04-dsregcmd-status.png)
+
+*Figure 4: `dsregcmd /status` on the member server shows it is joined to both the AD domain and Entra ID, with a Primary Refresh Token.*
+
+![VMs deallocated](screenshots/day-01/lab-04/05-vms-deallocated.png)
+
+*Figure 5: Both VMs stopped (deallocated) at the end of the session to stop compute charges.*
+
+### Temporary role log (least privilege)
+| Role | Scope | Assigned by | Removed after lab |
+|---|---|---|---|
+| Virtual Machine Contributor | rg-sc300-lab | Global Admin | `<yes/no>` |
+| Network Contributor | rg-sc300-lab | Global Admin | `<yes/no>` |
+| Hybrid Identity Administrator | Directory | Global Admin | `<yes/no>` |
+
+### Cost
+| Item | Estimate |
+|---|---|
+| Two Standard_D2as_v4 Windows Server VMs | ~`<$/hour>` while running |
+| Two 128 GiB Standard SSD disks | ~`<$/month>` even when stopped |
+| Azure Bastion Developer | Free tier |
+| Actual spend for the lab | `<$>` |
 
 ### In production I would
 - Run **at least two provisioning agents** for high availability.
 - Protect domain controllers as **Tier 0** assets with restricted admin paths.
 - Use **password hash sync** as a resilience fallback and monitor sync health and provisioning logs.
 - Use **filtering by OU or group** so only identities that need cloud access are synchronized.
+- Put VMs behind a NAT gateway or firewall instead of relying on default outbound access.
 
 ### Key takeaway
 `<what surprised me, what I'd do differently, cost lessons>`
@@ -229,12 +272,12 @@ No public IPs · browser access via Azure Bastion (Developer) · auto-shutdown o
 
 ## Security and privacy notes
 - No passwords, MFA codes, tokens, or recovery codes appear anywhere in this repository.
-- Tenant IDs, object IDs, and full UPNs are redacted in screenshots.
+- Tenant IDs, object IDs, request IDs, IP addresses, and full UPNs are redacted in screenshots.
 - Step-by-step instructions came from a paid course and are summarized in my own words, not reproduced.
 
 ## References
 - [SC-300 exam study guide](https://learn.microsoft.com/credentials/certifications/resources/study-guides/sc-300)
-- [Administrative units in Microsoft Entra ID](https://learn.microsoft.com/entra/identity/role-based-access-control/administrative-units)
-- [Microsoft Entra built-in roles](https://learn.microsoft.com/entra/identity/role-based-access-control/permissions-reference)
-- [B2B collaboration overview](https://learn.microsoft.com/entra/external-id/what-is-b2b)
 - [Microsoft Entra Cloud Sync](https://learn.microsoft.com/entra/identity/hybrid/cloud-sync/what-is-cloud-sync)
+- [Microsoft Entra hybrid joined devices](https://learn.microsoft.com/entra/identity/devices/concept-hybrid-join)
+- [Plan your Microsoft Entra hybrid join implementation](https://learn.microsoft.com/entra/identity/devices/hybrid-join-plan)
+- [How to deploy Windows 11 on Azure (multitenant hosting rights)](https://learn.microsoft.com/azure/virtual-machines/windows/windows-desktop-multitenant-hosting-deployment)
