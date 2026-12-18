@@ -221,25 +221,30 @@ The course uses a Windows 11 client VM. Microsoft requires Windows 11 multitenan
 | Spend within monthly budget | `<pass/fail>` |
 
 ### Evidence
-<img width="742" height="235" alt="image" src="https://github.com/user-attachments/assets/1c704993-d8d1-443c-b903-68a3d1a21d6e" />
+### Evidence
+<img width="742" height="235" alt="Quota check" src="https://github.com/user-attachments/assets/1c704993-d8d1-443c-b903-68a3d1a21d6e" />
 
 *Figure 1: Confirmed East US 2 had enough free vCPUs in both the regional and DASv4 family quotas before deploying two 2-vCPU VMs.*
 
-![Cloud Sync configuration scoped to OU](screenshots/day-01/lab-04/02-cloud-sync-scope.png)
+![Temporary Azure roles](screenshots/day-01/lab-04/02-temp-azure-roles.png)
 
-*Figure 2: Cloud Sync scoped to the SC300-Lab-Sync OU only, so nothing else in Active Directory reaches Entra ID.*
+*Figure 2: Granted SC300-Lab-Admin only Virtual Machine Contributor and Network Contributor, scoped to the lab resource group rather than the whole subscription. Both are removed after the lab.*
 
-![Synced user in Entra](screenshots/day-01/lab-04/03-synced-user.png)
+![Cloud Sync configuration scoped to OU](screenshots/day-01/lab-04/03-cloud-sync-scope.png)
 
-*Figure 3: The test user created in AD appears in Entra ID with its source shown as Windows Server AD.*
+*Figure 3: Cloud Sync scoped to the SC300-Lab-Sync OU only, so nothing else in Active Directory reaches Entra ID.*
 
-![dsregcmd hybrid join status](screenshots/day-01/lab-04/04-dsregcmd-status.png)
+![Synced user in Entra](screenshots/day-01/lab-04/04-synced-user.png)
 
-*Figure 4: `dsregcmd /status` on the member server shows it is joined to both the AD domain and Entra ID, with a Primary Refresh Token.*
+*Figure 4: The test user created in AD appears in Entra ID with its source shown as Windows Server AD.*
 
-![VMs deallocated](screenshots/day-01/lab-04/05-vms-deallocated.png)
+![dsregcmd hybrid join status](screenshots/day-01/lab-04/05-dsregcmd-status.png)
 
-*Figure 5: Both VMs stopped (deallocated) at the end of the session to stop compute charges.*
+*Figure 5: `dsregcmd /status` on the member server shows it is joined to both the AD domain and Entra ID, with a Primary Refresh Token.*
+
+![VMs deallocated](screenshots/day-01/lab-04/06-vms-deallocated.png)
+
+*Figure 6: Both VMs stopped (deallocated) at the end of the session to stop compute charges.*
 
 ### Temporary role log (least privilege)
 | Role | Scope | Assigned by | Removed after lab |
