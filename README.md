@@ -221,12 +221,11 @@ The course uses a Windows 11 client VM. Microsoft requires Windows 11 multitenan
 | Spend within monthly budget | `<pass/fail>` |
 
 ### Evidence
-### Evidence
 <img width="742" height="235" alt="Quota check" src="https://github.com/user-attachments/assets/1c704993-d8d1-443c-b903-68a3d1a21d6e" />
 
 *Figure 1: Confirmed East US 2 had enough free vCPUs in both the regional and DASv4 family quotas before deploying two 2-vCPU VMs.*
 
-![Temporary Azure roles](screenshots/day-01/lab-04/02-temp-azure-roles.png)
+<img width="904" height="368" alt="image" src="https://github.com/user-attachments/assets/4ffd05f9-0775-4a1f-8c9d-68e5715b84af" />
 
 *Figure 2: Granted SC300-Lab-Admin only Virtual Machine Contributor and Network Contributor, scoped to the lab resource group rather than the whole subscription. Both are removed after the lab.*
 
